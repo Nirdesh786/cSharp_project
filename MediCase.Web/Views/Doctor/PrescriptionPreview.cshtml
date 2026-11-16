@@ -1,0 +1,117 @@
+@model MediCase.Web.Models.Entities.Prescription
+@{
+    ViewData["Title"] = "Prescription - " + Model.PrescriptionNumber;
+    var hospital = Model.Consultation?.DoctorProfile?.Department?.Hospital;
+    var doctor = Model.Consultation?.DoctorProfile;
+    var patient = Model.Consultation?.PatientProfile;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Doctor Dashboard</a>
+        <button class="btn btn-primary btn-sm fw-bold" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print / Download PDF</button>
+    </div>
+
+    <!-- Printable Prescription Document -->
+    <div class="card shadow border p-4 p-md-5 rounded-4 bg-white" style="max-width: 850px; margin: 0 auto;">
+        <!-- Hospital Header -->
+        <div class="border-bottom pb-4 mb-4 text-center">
+            <h4 class="fw-bold text-dark mb-1">@(hospital?.Name ?? "All India Institute of Ayurveda (AIIA)")</h4>
+            <div class="text-secondary small">@(hospital?.Address ?? "Gautampuri, Sarita Vihar, New Delhi - 110076")</div>
+            <div class="text-muted small">Ministry of AYUSH, Government of India | Ph: @(hospital?.ContactPhone ?? "+91-11-29948488")</div>
+        </div>
+
+        <!-- Meta Grid -->
+        <div class="row g-3 small border-bottom pb-3 mb-4">
+            <div class="col-6">
+                <div><strong>Patient Name:</strong> @patient?.FullName</div>
+                <div><strong>MRN:</strong> @patient?.PatientRegistrationNumber</div>
+                <div><strong>Age / Gender:</strong> @(DateTime.Today.Year - (patient?.DateOfBirth.Year ?? 1990)) Yrs / @patient?.Gender</div>
+                <div><strong>ABHA Address:</strong> @(patient?.AbhaAddress ?? "N/A")</div>
+            </div>
+            <div class="col-6 text-end">
+                <div><strong>Prescription No:</strong> <span class="text-primary fw-bold">@Model.PrescriptionNumber</span></div>
+                <div><strong>Consultation Date:</strong> @Model.IssuedAt.ToLocalTime().ToString("dd-MMM-yyyy")</div>
+                <div><strong>Consultant:</strong> @(doctor?.User?.FullName ?? "Dr. Ananya Iyer, MD (Ayu)")</div>
+                <div><strong>Reg. No:</strong> @(doctor?.MedicalRegistrationNumber ?? "CCIM-DL-49821")</div>
+            </div>
+        </div>
+
+        <!-- Clinical Assessment -->
+        <div class="mb-4">
+            <h6 class="fw-bold text-secondary text-uppercase small">Clinical Diagnosis / Roganidana</h6>
+            <div class="p-2 bg-light rounded fw-semibold text-dark">
+                @Model.Diagnosis
+            </div>
+        </div>
+
+        <!-- Rx Prescription Items -->
+        <div class="mb-4">
+            <h6 class="fw-bold text-secondary text-uppercase small mb-3">℞ Medications & Formulations (Aushadha)</h6>
+            <table class="table table-bordered align-middle small">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 5%;">#</th>
+                        <th style="width: 35%;">Medicine Name & Strength</th>
+                        <th style="width: 15%;">Dosage Form</th>
+                        <th style="width: 15%;">Frequency</th>
+                        <th style="width: 15%;">Duration</th>
+                        <th style="width: 15%;">Instructions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int idx = 1; }
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@(idx++)</td>
+                            <td><strong>@item.MedicineName</strong> <span class="text-muted">(@item.Strength)</span></td>
+                            <td>@item.DosageForm</td>
+                            <td><span class="badge bg-secondary-subtle text-secondary-emphasis">@item.Frequency</span></td>
+                            <td>@item.Duration</td>
+                            <td>@item.Instructions</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pathya / Apathya & Advice -->
+        <div class="row g-3 small mb-4">
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded">
+                    <strong>Pathya (Dietary Advice / Do's):</strong>
+                    <p class="mb-0 text-secondary mt-1">@Model.AdviceAndLifestyle</p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 bg-light rounded">
+                    <strong>Apathya (Avoid / Don'ts):</strong>
+                    <p class="mb-0 text-secondary mt-1">@Model.AyushPathyaApathya</p>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.NextFollowUpDate.HasValue)
+        {
+            <div class="alert alert-info py-2 small mb-4">
+                <strong>Next Follow-up Review:</strong> @Model.NextFollowUpDate.Value.ToString("dd-MMM-yyyy")
+            </div>
+        }
+
+        <!-- Doctor Signature Footer -->
+        <div class="row mt-5 pt-4 border-top align-items-end">
+            <div class="col-6">
+                <div class="small text-muted" style="font-size: 0.75rem;">
+                    Generated digitally via MediCase AYUSH Clinical Suite.<br />
+                    This document is an electronic health record under ABDM guidelines.
+                </div>
+            </div>
+            <div class="col-6 text-end">
+                <div class="fw-bold">@(doctor?.User?.FullName ?? "Dr. Ananya Iyer")</div>
+                <div class="small text-muted">Authorized Ayurvedic Medical Officer</div>
+                <div class="small text-muted">AIIA New Delhi</div>
+            </div>
+        </div>
+    </div>
+</div>

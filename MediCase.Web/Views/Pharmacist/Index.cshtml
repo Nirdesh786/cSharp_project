@@ -1,0 +1,144 @@
+@model List<MediCase.Web.Models.Entities.Prescription>
+@{
+    ViewData["Title"] = "Hospital Pharmacy & Medicine Dispensing";
+    var medicines = ViewBag.Medicines as List<MediCase.Web.Models.Entities.PharmacyMedicine>;
+}
+
+<div class="container-fluid px-md-4 py-4">
+    <div class="card rounded-4 border-0 shadow-sm p-4 mb-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-warning-subtle text-warning-emphasis mb-2 px-3 py-1 rounded-pill fw-semibold">Pharmacy Services</span>
+                <h3 class="fw-bold mb-1">Prescription Dispensing & AYUSH Medicine Inventory</h3>
+                <p class="text-secondary small mb-0">Dispense physician-approved classical Ayurvedic formulations, verify dosage forms, and track reorder thresholds.</p>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["DispenseSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 small" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["DispenseSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Prescriptions Queue -->
+        <div class="col-lg-7">
+            <div class="card rounded-4 border-0 shadow-sm bg-white">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="fw-bold mb-0 text-dark">Approved Prescriptions for Dispensing</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Rx #</th>
+                                <th>Patient Name</th>
+                                <th>Prescribed Items</th>
+                                <th>Doctor</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var rx in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-primary">@rx.PrescriptionNumber</td>
+                                    <td>
+                                        <div class="fw-semibold">@rx.Consultation.PatientProfile.FullName</div>
+                                        <div class="text-muted">MRN: @rx.Consultation.PatientProfile.PatientRegistrationNumber</div>
+                                    </td>
+                                    <td>
+                                        @foreach (var item in rx.Items)
+                                        {
+                                            <div>• @item.MedicineName (@item.Strength) - @item.Frequency</div>
+                                        }
+                                    </td>
+                                    <td class="text-secondary">@(rx.Consultation.DoctorProfile?.User?.FullName ?? "Dr. Ananya Iyer")</td>
+                                    <td>
+                                        @if (rx.IsDispensed)
+                                        {
+                                            <span class="badge bg-success">Dispensed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!rx.IsDispensed)
+                                        {
+                                            <form asp-action="DispensePrescription" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="prescriptionId" value="@rx.Id" />
+                                                <button type="submit" class="btn btn-primary btn-sm fw-semibold">
+                                                    <i class="bi bi-check2-circle me-1"></i>Dispense
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <a asp-controller="Doctor" asp-action="PrescriptionPreview" asp-route-prescriptionId="@rx.Id" class="btn btn-outline-secondary btn-sm">
+                                                <i class="bi bi-receipt"></i>
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Stock Monitor -->
+        <div class="col-lg-5">
+            <div class="card rounded-4 border-0 shadow-sm bg-white">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="fw-bold mb-0 text-dark">Aushadha / Medicine Stock Status</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Medicine Formulation</th>
+                                <th>Form</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (medicines != null)
+                            {
+                                @foreach (var m in medicines)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-dark">@m.Name</div>
+                                            <div class="text-muted" style="font-size: 0.75rem;">@m.GenericOrBotanicalName</div>
+                                        </td>
+                                        <td>@m.DosageForm</td>
+                                        <td class="fw-bold">@m.CurrentStockQuantity units</td>
+                                        <td>
+                                            @if (m.IsLowStock)
+                                            {
+                                                <span class="badge bg-danger">Low Stock</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success-subtle text-success">Adequate</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

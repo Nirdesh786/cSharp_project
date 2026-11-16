@@ -1,0 +1,150 @@
+@model List<MediCase.Web.Models.Entities.OpdToken>
+@{
+    ViewData["Title"] = "OPD Reception & Queue Token Management";
+    var doctors = ViewBag.Doctors as List<MediCase.Web.Models.Entities.DoctorProfile>;
+}
+
+<div class="container-fluid px-md-4 py-4">
+    <div class="card rounded-4 border-0 shadow-sm p-4 mb-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-1 rounded-pill fw-semibold">OPD Front Desk</span>
+                <h3 class="fw-bold mb-1">Patient Check-In & OPD Token Generator</h3>
+                <p class="text-secondary small mb-0">Generate priority queue tokens, register walk-ins, and assign patients to available Ayurvedic departments.</p>
+            </div>
+            <div>
+                <button class="btn btn-primary btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#tokenModal">
+                    <i class="bi bi-ticket-perforated-fill me-1"></i>Issue New Token
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["TokenSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 small" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["TokenSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- OPD Queue Table -->
+    <div class="card rounded-4 border-0 shadow-sm bg-white">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark">Live OPD Consultation Queue</h5>
+            <span class="badge bg-primary">Total: @Model.Count</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Queue #</th>
+                        <th>Token Code</th>
+                        <th>Patient Name & MRN</th>
+                        <th>Assigned Doctor & Dept</th>
+                        <th>Priority</th>
+                        <th>Issued Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var token in Model)
+                    {
+                        <tr class="@(token.Priority == MediCase.Web.Models.Enums.QueuePriority.Emergency ? "table-danger" : "")">
+                            <td class="fw-bold">@token.QueuePosition</td>
+                            <td><span class="badge bg-dark fs-6">@token.TokenNumber</span></td>
+                            <td>
+                                <div class="fw-semibold">@token.Appointment.PatientProfile.FullName</div>
+                                <div class="text-muted">MRN: @token.Appointment.PatientProfile.PatientRegistrationNumber</div>
+                            </td>
+                            <td>
+                                <div class="text-primary fw-medium">@(token.Appointment.DoctorProfile?.User?.FullName ?? "Dr. Ananya Iyer")</div>
+                                <div class="text-secondary">@(token.Appointment.DoctorProfile?.Department?.Name ?? "Kayachikitsa")</div>
+                            </td>
+                            <td>
+                                @if (token.Priority == MediCase.Web.Models.Enums.QueuePriority.Emergency)
+                                {
+                                    <span class="badge badge-emergency">EMERGENCY</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@token.Priority</span>
+                                }
+                            </td>
+                            <td>@token.GeneratedAt.ToLocalTime().ToString("t")</td>
+                            <td>
+                                @if (token.IsServed)
+                                {
+                                    <span class="badge bg-success">Consulted</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Waiting</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal to Issue Token -->
+<div class="modal fade" id="tokenModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form asp-action="GenerateToken" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold">Generate OPD Token</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Patient Profile ID</label>
+                        <input type="number" name="patientId" class="form-control" value="1" required />
+                        <span class="text-muted small">Enter Patient ID (e.g. 1 for Rohit Patel)</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Select Available Doctor</label>
+                        <select name="doctorId" class="form-select">
+                            @if (doctors != null)
+                            {
+                                @foreach (var d in doctors)
+                                {
+                                    <option value="@d.Id">@(d.User?.FullName ?? "Dr. Ananya Iyer") - @d.Department.Name</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="1">Dr. Ananya Iyer, MD (Ayu) - Kayachikitsa</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Queue Priority</label>
+                        <select name="priority" class="form-select">
+                            <option value="Normal" selected>Normal</option>
+                            <option value="SeniorCitizen">Senior Citizen</option>
+                            <option value="Child">Pediatric / Child</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="Emergency">Emergency Red-Flag</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Reason for Visit</label>
+                        <input type="text" name="reason" class="form-control" placeholder="Joint pain consultation, follow-up..." />
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-bold">Issue Token</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

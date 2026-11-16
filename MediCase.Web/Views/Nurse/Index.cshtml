@@ -1,0 +1,133 @@
+@model List<MediCase.Web.Models.Entities.PatientProfile>
+@{
+    ViewData["Title"] = "Nurse Triage & Vital Signs Hub";
+    var recentVitals = ViewBag.RecentVitals as List<MediCase.Web.Models.Entities.VitalSigns>;
+}
+
+<div class="container-fluid px-md-4 py-4">
+    <div class="card rounded-4 border-0 shadow-sm p-4 mb-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-success-subtle text-success mb-2 px-3 py-1 rounded-pill fw-semibold">Clinical Nursing</span>
+                <h3 class="fw-bold mb-1">Nurse Triage & Patient Vital Signs Capture</h3>
+                <p class="text-secondary small mb-0">Record baseline biometric measurements and oxygen levels to automatically screen for hypoxemia and hypertensive urgency.</p>
+            </div>
+            <div>
+                <button class="btn btn-primary btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#vitalsModal">
+                    <i class="bi bi-activity me-1"></i>Record New Vitals
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["VitalsSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 small" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["VitalsSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Recent Vitals Feed -->
+    <div class="card rounded-4 border-0 shadow-sm bg-white mb-4">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="fw-bold mb-0 text-dark">Recently Logged Patient Biometrics</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>BP (mmHg)</th>
+                        <th>Pulse (bpm)</th>
+                        <th>SpO2</th>
+                        <th>Temp (°F)</th>
+                        <th>BMI</th>
+                        <th>Recorded By</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (recentVitals != null)
+                    {
+                        @foreach (var v in recentVitals)
+                        {
+                            <tr class="@(v.SpO2Percentage < 90 || v.BloodPressureSystolic >= 180 ? "table-danger" : "")">
+                                <td class="fw-bold">@v.PatientProfile.FullName</td>
+                                <td>@v.BloodPressureSystolic / @v.BloodPressureDiastolic</td>
+                                <td>@v.PulseRateBpm</td>
+                                <td>
+                                    <span class="badge @(v.SpO2Percentage < 90 ? "bg-danger" : "bg-success")">
+                                        @v.SpO2Percentage%
+                                    </span>
+                                </td>
+                                <td>@v.TemperatureFahrenheit</td>
+                                <td>@v.Bmi</td>
+                                <td>@v.RecordedBy</td>
+                                <td class="text-secondary">@v.RecordedAt.ToLocalTime().ToString("g")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal to Record Vitals -->
+<div class="modal fade" id="vitalsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form asp-action="RecordVitals" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold">Capture Patient Vitals</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-secondary">Patient Profile ID</label>
+                        <input type="number" name="PatientProfileId" class="form-control" value="1" required />
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-secondary">Systolic BP (mmHg)</label>
+                            <input type="number" name="BloodPressureSystolic" class="form-control" placeholder="120" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-secondary">Diastolic BP (mmHg)</label>
+                            <input type="number" name="BloodPressureDiastolic" class="form-control" placeholder="80" />
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-secondary">SpO2 (%)</label>
+                            <input type="number" name="SpO2Percentage" class="form-control" placeholder="98" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-secondary">Pulse (bpm)</label>
+                            <input type="number" name="PulseRateBpm" class="form-control" placeholder="72" />
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-secondary">Weight (kg)</label>
+                            <input type="number" step="0.1" name="WeightKg" class="form-control" placeholder="70" />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold text-secondary">Height (cm)</label>
+                            <input type="number" step="0.1" name="HeightCm" class="form-control" placeholder="170" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-bold">Save Vitals</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

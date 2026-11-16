@@ -1,0 +1,165 @@
+@model MediCase.Web.Models.Entities.MedicalHistory
+@{
+    ViewData["Title"] = "Guided Clinical Case-Taking Form";
+    var patient = ViewBag.Patient as MediCase.Web.Models.Entities.PatientProfile;
+}
+
+<div class="container py-4">
+    <div class="card rounded-4 border-0 shadow-sm p-4 mb-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-1 rounded-pill fw-semibold">Patient Self-Intake</span>
+                <h3 class="fw-bold mb-1">Comprehensive Digital Medical Case-Taking</h3>
+                <p class="text-secondary small mb-0">Record your current health complaints, illness progression, past history, and allergies prior to your consultation.</p>
+            </div>
+            <div>
+                <a asp-action="VoiceInterview" class="btn btn-outline-primary btn-sm"><i class="bi bi-mic me-1"></i>Switch to Voice Interview</a>
+            </div>
+        </div>
+    </div>
+
+    <form asp-action="SaveIntakeForm" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="PatientProfileId" />
+
+        <!-- Chief Complaint Section -->
+        <div class="card rounded-4 border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-primary mb-0"><i class="bi bi-chat-left-dots-fill me-2"></i>1. Chief Complaint & Primary Discomfort</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <label asp-for="ChiefComplaint" class="form-label fw-semibold text-secondary small">Main Reason for Visiting Hospital *</label>
+                    <textarea asp-for="ChiefComplaint" class="form-control" rows="2" placeholder="e.g. Severe knee pain, joint stiffness, and chronic indigestion for past 6 months..." required></textarea>
+                    <span asp-validation-for="ChiefComplaint" class="text-danger small"></span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="ComplaintDuration" class="form-label fw-semibold text-secondary small">Duration of Complaint</label>
+                        <input asp-for="ComplaintDuration" class="form-control" placeholder="e.g. 6 months, 2 weeks" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="ComplaintSeverity" class="form-label fw-semibold text-secondary small">Severity</label>
+                        <select asp-for="ComplaintSeverity" class="form-select">
+                            <option value="Mild (1-3)">Mild (1 - 3 out of 10)</option>
+                            <option value="Moderate (4-6)" selected>Moderate (4 - 6 out of 10)</option>
+                            <option value="Severe (7-10)">Severe (7 - 10 out of 10)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="ComplaintLocation" class="form-label fw-semibold text-secondary small">Location on Body</label>
+                        <input asp-for="ComplaintLocation" class="form-control" placeholder="e.g. Lumbar spine, bilateral knees" />
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <label asp-for="AssociatedSymptoms" class="form-label fw-semibold text-secondary small">Associated Symptoms</label>
+                    <input asp-for="AssociatedSymptoms" class="form-control" placeholder="e.g. Morning stiffness, flatulence, bloating, insomnia" />
+                </div>
+            </div>
+        </div>
+
+        <!-- HPI (SOCRATES) -->
+        <div class="card rounded-4 border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-primary mb-0"><i class="bi bi-activity me-2"></i>2. History of Present Illness (SOCRATES)</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="HpiOnset" class="form-label fw-semibold text-secondary small">Onset (How did it start?)</label>
+                        <input asp-for="HpiOnset" class="form-control" placeholder="e.g. Gradual onset after switching to long desk hours" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HpiCharacter" class="form-label fw-semibold text-secondary small">Character of Pain/Sensation</label>
+                        <input asp-for="HpiCharacter" class="form-control" placeholder="e.g. Dull ache, throbbing, burning sensation" />
+                    </div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="HpiAggravatingFactors" class="form-label fw-semibold text-secondary small">Aggravating Factors (What makes it worse?)</label>
+                        <input asp-for="HpiAggravatingFactors" class="form-control" placeholder="e.g. Climbing stairs, cold weather, spicy heavy foods" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="HpiRelievingFactors" class="form-label fw-semibold text-secondary small">Relieving Factors (What brings relief?)</label>
+                        <input asp-for="HpiRelievingFactors" class="form-control" placeholder="e.g. Warm fomentation, resting with legs elevated" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="PreviousTreatmentsTaken" class="form-label fw-semibold text-secondary small">Previous Treatments Taken</label>
+                    <input asp-for="PreviousTreatmentsTaken" class="form-control" placeholder="e.g. Aceclofenac 100mg with temporary relief" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Past Medical & Allergies -->
+        <div class="card rounded-4 border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-primary mb-0"><i class="bi bi-shield-plus me-2"></i>3. Past Illnesses & Allergy History</h5>
+            </div>
+            <div class="card-body p-4">
+                <label class="form-label fw-semibold text-secondary small mb-2">Existing Chronic Conditions</label>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input asp-for="HasDiabetes" class="form-check-input" />
+                            <label asp-for="HasDiabetes" class="form-check-label small">Diabetes Mellitus</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input asp-for="HasHypertension" class="form-check-input" />
+                            <label asp-for="HasHypertension" class="form-check-label small">Hypertension (High BP)</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input asp-for="HasAsthma" class="form-check-input" />
+                            <label asp-for="HasAsthma" class="form-check-label small">Bronchial Asthma</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input asp-for="HasHeartDisease" class="form-check-input" />
+                            <label asp-for="HasHeartDisease" class="form-check-label small">Heart Condition</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input asp-for="HasKidneyDisease" class="form-check-input" />
+                            <label asp-for="HasKidneyDisease" class="form-check-label small">Kidney Disease</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input asp-for="HasLiverDisease" class="form-check-input" />
+                            <label asp-for="HasLiverDisease" class="form-check-label small">Liver Disease</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="form-check mb-2">
+                            <input asp-for="HasDrugAllergies" class="form-check-input" />
+                            <label asp-for="HasDrugAllergies" class="form-check-label fw-bold text-danger small">Has Known Drug Allergies</label>
+                        </div>
+                        <input asp-for="DrugAllergiesDetails" class="form-control" placeholder="Specify medicine: e.g. Sulphonamides, Penicillin" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="FoodAllergiesDetails" class="form-label fw-semibold text-secondary small">Food Allergies / Intolerances</label>
+                        <input asp-for="FoodAllergiesDetails" class="form-control" placeholder="e.g. Lactose, Peanuts, Gluten" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CurrentMedications" class="form-label fw-semibold text-secondary small">Current Ongoing Medications</label>
+                    <input asp-for="CurrentMedications" class="form-control" placeholder="e.g. Amlodipine 5mg once daily, Multivitamins" />
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">
+            <i class="bi bi-check2-circle me-2"></i>Submit Case History & Generate AI Summary
+        </button>
+    </form>
+</div>

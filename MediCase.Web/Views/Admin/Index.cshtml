@@ -1,0 +1,108 @@
+@{
+    ViewData["Title"] = "System Administration & Hospital Governance";
+    var auditLogs = ViewBag.AuditLogs as List<MediCase.Web.Models.Entities.AuditLog>;
+    var hospitals = ViewBag.Hospitals as List<MediCase.Web.Models.Entities.Hospital>;
+}
+
+<div class="container-fluid px-md-4 py-4">
+    <div class="card rounded-4 border-0 shadow-sm p-4 mb-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-danger-subtle text-danger mb-2 px-3 py-1 rounded-pill fw-semibold">Administration & Security</span>
+                <h3 class="fw-bold mb-1">Hospital Governance, Analytics & Audit Logging</h3>
+                <p class="text-secondary small mb-0">Overview of patient registrations, clinical consultations, emergency detections, and ABDM security logs.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card rounded-4 border-0 shadow-sm p-3 bg-white text-center">
+                <div class="text-secondary small">Total Registered Patients</div>
+                <div class="fs-3 fw-bold text-primary">@ViewBag.TotalPatients</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card rounded-4 border-0 shadow-sm p-3 bg-white text-center">
+                <div class="text-secondary small">Total OPD Consultations</div>
+                <div class="fs-3 fw-bold text-success">@ViewBag.TotalConsultations</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card rounded-4 border-0 shadow-sm p-3 bg-white text-center">
+                <div class="text-secondary small">Issued Prescriptions</div>
+                <div class="fs-3 fw-bold text-dark">@ViewBag.TotalPrescriptions</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card rounded-4 border-0 shadow-sm p-3 bg-white text-center">
+                <div class="text-secondary small">Active Emergency Alerts</div>
+                <div class="fs-3 fw-bold text-danger">@ViewBag.ActiveEmergencyAlerts</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hospitals & Departments -->
+    <div class="card rounded-4 border-0 shadow-sm p-4 bg-white mb-4">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-hospital text-primary me-2"></i>Affiliated Healthcare Centers & AYUSH Departments</h5>
+        @if (hospitals != null)
+        {
+            @foreach (var h in hospitals)
+            {
+                <div class="border rounded-3 p-3 mb-3 bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold text-dark mb-1">@h.Name (@h.RegistrationNumber)</h6>
+                        <span class="badge bg-success">Active AYUSH Facility</span>
+                    </div>
+                    <div class="text-secondary small mb-2">@h.Address, @h.City, @h.State | Contact: @h.ContactPhone</div>
+                    
+                    <div class="fw-semibold small text-dark mb-1">Departments:</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var dept in h.Departments)
+                        {
+                            <span class="badge @(dept.IsAyushWing ? "badge-ayush" : "bg-secondary")">
+                                @dept.Name
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- Audit Logs -->
+    <div class="card rounded-4 border-0 shadow-sm bg-white">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-shield-lock text-teal me-2"></i>Security & Clinical Audit Trail (DPDP Act & ABDM)</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Timestamp (UTC)</th>
+                        <th>Action</th>
+                        <th>Entity</th>
+                        <th>IP Address</th>
+                        <th>Event Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (auditLogs != null)
+                    {
+                        @foreach (var a in auditLogs)
+                        {
+                            <tr>
+                                <td>@a.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                <td><span class="badge bg-light text-dark border">@a.Action</span></td>
+                                <td>@a.EntityName #@a.EntityId</td>
+                                <td><code>@a.IpAddress</code></td>
+                                <td>@a.Details</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

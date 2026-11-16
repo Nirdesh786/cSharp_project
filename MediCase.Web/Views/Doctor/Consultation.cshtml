@@ -1,0 +1,276 @@
+@{
+    ViewData["Title"] = "Clinical Consultation & Case-Taking Review";
+    var patient = ViewBag.Patient as MediCase.Web.Models.Entities.PatientProfile;
+    var vitals = ViewBag.Vitals as MediCase.Web.Models.Entities.VitalSigns;
+    var history = ViewBag.LatestHistory as MediCase.Web.Models.Entities.MedicalHistory;
+    var summary = ViewBag.LatestSummary as MediCase.Web.Models.Entities.ClinicalSummary;
+    var ayush = ViewBag.LatestAyush as MediCase.Web.Models.Entities.AyushAssessment;
+    int? apptId = ViewBag.AppointmentId;
+}
+
+<div class="container-fluid px-md-4 py-4">
+    <!-- Patient Header Card -->
+    <div class="card rounded-4 border-0 shadow-sm p-4 mb-4 bg-white">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar bg-primary-subtle text-primary rounded-circle p-3 fs-3 fw-bold">
+                        @(patient?.FullName.Substring(0, 1) ?? "P")
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h3 class="fw-bold mb-0 text-dark">@patient?.FullName</h3>
+                            <span class="badge bg-light text-dark border">@patient?.PatientRegistrationNumber</span>
+                            @if (patient?.AbhaAddress != null)
+                            {
+                                <span class="badge bg-info-subtle text-info-emphasis">ABHA: @patient.AbhaAddress</span>
+                            }
+                        </div>
+                        <div class="text-secondary small mt-1">
+                            Age: @(DateTime.Today.Year - (patient?.DateOfBirth.Year ?? 1990)) yrs | Gender: @patient?.Gender | Blood Group: @patient?.BloodGroup | Phone: @patient?.PhoneNumber
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a asp-action="ExportFhir" asp-route-patientId="@patient?.Id" target="_blank" class="btn btn-outline-secondary btn-sm me-2">
+                    <i class="bi bi-file-code me-1"></i>FHIR R4 JSON
+                </a>
+                <a asp-controller="Ayush" asp-action="Assessment" asp-route-patientId="@patient?.Id" class="btn btn-warning btn-sm fw-bold">
+                    <i class="bi bi-flower1 me-1"></i>AYUSH Pariksha Form
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vitals Strip -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-2">
+            <div class="card p-3 rounded-3 text-center border-0 shadow-sm bg-white">
+                <div class="text-secondary small">Blood Pressure</div>
+                <div class="fs-5 fw-bold text-dark">@(vitals?.BloodPressureSystolic ?? 120)/@(vitals?.BloodPressureDiastolic ?? 80) <span class="fs-6 fw-normal text-muted">mmHg</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card p-3 rounded-3 text-center border-0 shadow-sm bg-white">
+                <div class="text-secondary small">Pulse Rate</div>
+                <div class="fs-5 fw-bold text-dark">@(vitals?.PulseRateBpm ?? 72) <span class="fs-6 fw-normal text-muted">bpm</span></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card p-3 rounded-3 text-center border-0 shadow-sm bg-white">
+                <div class="text-secondary small">Oxygen SpO2</div>
+                <div class="fs-5 fw-bold text-success">@(vitals?.SpO2Percentage ?? 98)%</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card p-3 rounded-3 text-center border-0 shadow-sm bg-white">
+                <div class="text-secondary small">Temperature</div>
+                <div class="fs-5 fw-bold text-dark">@(vitals?.TemperatureFahrenheit ?? 98.6m)°F</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card p-3 rounded-3 text-center border-0 shadow-sm bg-white">
+                <div class="text-secondary small">BMI</div>
+                <div class="fs-5 fw-bold text-dark">@(vitals?.Bmi ?? 24.5m)</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card p-3 rounded-3 text-center border-0 shadow-sm bg-white">
+                <div class="text-secondary small">Blood Glucose</div>
+                <div class="fs-5 fw-bold text-dark">@(vitals?.BloodGlucoseMgDl ?? 95) <span class="fs-6 fw-normal text-muted">mg/dL</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Review & Clinical Notes Columns -->
+    <div class="row g-4">
+        <!-- Left: AI Summary & Digital History -->
+        <div class="col-lg-6">
+            <!-- AI Clinical Draft Summary -->
+            @if (summary != null)
+            {
+                <div class="card rounded-4 border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-robot text-primary me-2"></i>AI Clinical Case Summary (Draft)</h6>
+                        <span class="badge @(summary.Status == MediCase.Web.Models.Enums.SummaryStatus.DoctorApproved ? "bg-success" : "bg-warning text-dark")">
+                            @summary.Status
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-light border small mb-3">
+                            <strong>Executive Impression:</strong> @summary.ExecutiveSummary
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-bold small text-secondary">HPI NARRATIVE:</label>
+                            <p class="small text-dark mb-1">@summary.HpiNarrative</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-bold small text-secondary">MEDICATIONS & ALLERGIES:</label>
+                            <p class="small text-dark mb-1">@summary.MedicationsAndAllergies</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="fw-bold small text-secondary">AYUSH / AYURVEDIC OBSERVATIONS:</label>
+                            <p class="small text-dark mb-1">@summary.AyushObservationsSummary</p>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(summary.SummaryHindi))
+                        {
+                            <div class="p-2 bg-light rounded small text-secondary">
+                                <strong>हिंदी संक्षेप:</strong> @summary.SummaryHindi
+                            </div>
+                        }
+
+                        <div class="mt-3 text-end">
+                            <button class="btn btn-outline-success btn-sm fw-semibold" onclick="approveSummary(@summary.Id)">
+                                <i class="bi bi-check2-circle me-1"></i>Physician Verify & Approve Summary
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Guided History Details Accordion -->
+            @if (history != null)
+            {
+                <div class="card rounded-4 border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 border-bottom">
+                        <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-clipboard2-pulse me-2 text-teal"></i>Full Patient Case-Taking Timeline</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="accordion accordion-flush" id="historyAccord">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#acc1">
+                                        Chief Complaint & HPI (SOCRATES)
+                                    </button>
+                                </h2>
+                                <div id="acc1" class="accordion-collapse collapse show">
+                                    <div class="accordion-body small">
+                                        <p><strong>Complaint:</strong> @history.ChiefComplaint</p>
+                                        <p><strong>Duration & Severity:</strong> @history.ComplaintDuration, @history.ComplaintSeverity</p>
+                                        <p><strong>Associated Symptoms:</strong> @history.AssociatedSymptoms</p>
+                                        <p><strong>Aggravating / Relieving Factors:</strong> @history.HpiAggravatingFactors / @history.HpiRelievingFactors</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acc2">
+                                        Past History, Allergies & Family Background
+                                    </button>
+                                </h2>
+                                <div id="acc2" class="accordion-collapse collapse">
+                                    <div class="accordion-body small">
+                                        <p><strong>Past Illnesses:</strong> @history.OtherPastIllnesses</p>
+                                        <p><strong>Drug Allergies:</strong> @(history.HasDrugAllergies ? history.DrugAllergiesDetails : "None")</p>
+                                        <p><strong>Family Hereditary:</strong> @history.FamilyHereditaryDiseases</p>
+                                        <p><strong>Diet & Lifestyle:</strong> @history.DietType, Sleep: @history.SleepPattern, Habits: @history.SmokingHabit</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Right: Doctor Consultation Notes & Prescription Formulation -->
+        <div class="col-lg-6">
+            <div class="card rounded-4 border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-pencil-square text-primary me-2"></i>Physician Consultation & Prescription</h6>
+                    <button class="btn btn-outline-primary btn-sm" onclick="startDictation()"><i class="bi bi-mic me-1"></i>Dictate Notes</button>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="SaveConsultation" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="patientId" value="@patient?.Id" />
+                        <input type="hidden" name="appointmentId" value="@apptId" />
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Clinical Subjective Observations</label>
+                            <textarea name="subjectiveNotes" class="form-control" rows="2" placeholder="Patient's statements, pain characterization, diet logs..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Clinical Objective Findings</label>
+                            <textarea name="objectiveNotes" class="form-control" rows="2" placeholder="Examination findings, joint crepitus, pulse, palpation..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Assessment / Clinical Diagnosis *</label>
+                            <input name="assessmentNotes" class="form-control fw-bold" placeholder="e.g. Sandhigata Vata (Bilateral Knee Osteoarthritis) with Agnimandya" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-secondary">Prescription & Treatment Plan</label>
+                            <textarea name="planNotes" class="form-control" rows="3" placeholder="Medication orders, Panchakarma therapies (Janu Basti), investigations..."></textarea>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">Ayurvedic Pathya (Do's)</label>
+                                <input name="lifestyleAdvice" class="form-control" placeholder="Warm water, boiled moong dal, ginger" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-secondary">Ayurvedic Apathya (Don'ts)</label>
+                                <input name="pathyaApathya" class="form-control" placeholder="Avoid curd at night, deep-fried snacks" />
+                            </div>
+                        </div>
+
+                        <div class="row g-2 mb-4 align-items-center">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold text-secondary">Follow-Up In</label>
+                                <select name="followUpDays" class="form-select">
+                                    <option value="7">7 Days</option>
+                                    <option value="14" selected>14 Days (2 Weeks)</option>
+                                    <option value="30">30 Days (1 Month)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">
+                            <i class="bi bi-file-earmark-check me-2"></i>Finalize Consultation & Generate Prescription
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function approveSummary(id) {
+        fetch('@Url.Action("ApproveSummary", "Doctor")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+            },
+            body: `summaryId=${id}&doctorEdits=Verified and approved by doctor.`
+        })
+        .then(res => res.json())
+        .then(data => {
+            alert('Summary successfully verified and approved into legal electronic health record.');
+            location.reload();
+        });
+    }
+
+    function startDictation() {
+        if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+            alert('Speech recognition is not supported in this browser. You can type clinical notes directly.');
+            return;
+        }
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRec();
+        recognition.lang = 'en-IN';
+        recognition.onresult = function(event) {
+            const transcript = event.results[0][0].transcript;
+            const target = document.querySelector('textarea[name="subjectiveNotes"]');
+            if (target) target.value += " " + transcript;
+        };
+        recognition.start();
+    }
+</script>
+}

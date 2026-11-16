@@ -1,0 +1,116 @@
+@model List<MediCase.Web.Models.Entities.MedicalDocument>
+@{
+    ViewData["Title"] = "Medical Document OCR & Records";
+    var patient = ViewBag.Patient as MediCase.Web.Models.Entities.PatientProfile;
+}
+
+<div class="container py-4">
+    <div class="card rounded-4 border-0 shadow-sm p-4 mb-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-1 rounded-pill fw-semibold">Document Intelligence</span>
+                <h3 class="fw-bold mb-1">Previous Medical Reports & Prescriptions</h3>
+                <p class="text-secondary small mb-0">Upload PDF or image files of previous prescriptions, discharge cards, and laboratory reports for OCR text extraction.</p>
+            </div>
+            <div>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Portal</a>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["DocSuccess"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 small" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["DocSuccess"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Upload Form Card -->
+    <div class="card rounded-4 border-0 shadow-sm p-4 mb-4 bg-white">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-upload text-primary me-2"></i>Upload New Medical Record</h5>
+        <form asp-action="UploadDocument" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="patientId" value="@(patient?.Id ?? 1)" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold text-secondary">Select Document File (PDF, PNG, JPG)</label>
+                    <input type="file" name="file" class="form-control" accept=".pdf,.png,.jpg,.jpeg" required />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold text-secondary">Document Category</label>
+                    <select name="docType" class="form-select">
+                        <option value="Prescription">Previous Prescription</option>
+                        <option value="LabReport" selected>Laboratory / Blood Investigation</option>
+                        <option value="DischargeSummary">Discharge Summary</option>
+                        <option value="RadiologyReport">Radiology / X-Ray / Scan</option>
+                        <option value="Other">Other Medical Record</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">
+                        <i class="bi bi-cloud-arrow-up me-1"></i>Process OCR
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Uploaded Documents & Extracted Findings -->
+    <div class="card rounded-4 border-0 shadow-sm p-4 bg-white">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-folder-check text-teal me-2"></i>Processed Documents & Extracted Clinical Entities</h5>
+        
+        @if (!Model.Any())
+        {
+            <div class="p-4 text-center text-muted">No documents uploaded yet. Upload a prescription or lab test report above.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>File Name</th>
+                            <th>Category</th>
+                            <th>Extracted Diagnoses & Medications</th>
+                            <th>Lab Results</th>
+                            <th>Doctor Verification</th>
+                            <th>Uploaded On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var doc in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">@doc.OriginalFileName</div>
+                                    <div class="small text-muted">@((doc.FileSizeBytes / 1024.0).ToString("F1")) KB</div>
+                                </td>
+                                <td><span class="badge bg-light text-dark border">@doc.DocType</span></td>
+                                <td>
+                                    <div class="text-primary fw-semibold">@doc.ExtractedDiagnoses</div>
+                                    <div class="small text-muted">Meds: @doc.ExtractedMedicines</div>
+                                </td>
+                                <td class="small text-secondary">
+                                    @doc.ExtractedLabResults
+                                </td>
+                                <td>
+                                    @if (doc.DoctorVerification == MediCase.Web.Models.Enums.VerificationStatus.Verified)
+                                    {
+                                        <span class="badge bg-success">Verified</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending Doctor Review</span>
+                                    }
+                                </td>
+                                <td class="text-secondary">@doc.UploadedAt.ToLocalTime().ToString("g")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

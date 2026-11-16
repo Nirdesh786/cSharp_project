@@ -1,0 +1,62 @@
+@model MediCase.Web.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Portal Login - MediCase";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <span class="badge bg-primary-subtle text-primary mb-2 px-3 py-2 rounded-pill fw-semibold">SIH26047 • Ministry of AYUSH</span>
+                        <h3 class="fw-bold text-dark">Welcome to MediCase</h3>
+                        <p class="text-muted small">AI-Powered Patient History & Clinical Management</p>
+                    </div>
+
+                    <form asp-action="Login" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-semibold text-secondary small">Email Address</label>
+                            <input asp-for="Email" class="form-control form-control-lg fs-6" placeholder="name@medicase.gov.in" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label fw-semibold text-secondary small">Password</label>
+                            <input asp-for="Password" type="password" class="form-control form-control-lg fs-6" placeholder="••••••••" />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="form-check">
+                                <input asp-for="RememberMe" class="form-check-input" />
+                                <label asp-for="RememberMe" class="form-check-label text-muted small">Remember me</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm">Sign In</button>
+                    </form>
+
+                    <div class="border-top mt-4 pt-3 text-center">
+                        <p class="small text-muted mb-0">New patient? <a asp-action="Register" class="text-primary fw-semibold text-decoration-none">Self-Register Here</a></p>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-light rounded-3">
+                        <h6 class="small fw-bold text-secondary mb-2">⚡ Quick Demo Logins:</h6>
+                        <ul class="list-unstyled small text-muted mb-0" style="font-size: 0.8rem;">
+                            <li><strong>Super Admin:</strong> <code>superadmin@medicase.gov.in</code> / <code>Admin@123456</code></li>
+                            <li><strong>Doctor (AYUSH):</strong> <code>doctor.ananya@medicase.gov.in</code> / <code>Doctor@123456</code></li>
+                            <li><strong>Staff Nurse:</strong> <code>nurse.sunita@medicase.gov.in</code> / <code>Nurse@123456</code></li>
+                            <li><strong>OPD Reception:</strong> <code>reception.ramesh@medicase.gov.in</code> / <code>Recep@123456</code></li>
+                            <li><strong>Pharmacist:</strong> <code>pharmacy.priya@medicase.gov.in</code> / <code>Pharm@123456</code></li>
+                            <li><strong>Patient:</strong> <code>patient.rohit@example.com</code> / <code>Patient@123456</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

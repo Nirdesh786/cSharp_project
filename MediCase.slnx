@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MediCase.Tests/MediCase.Tests.csproj" />
+  <Project Path="MediCase.Web/MediCase.Web.csproj" />
+</Solution>

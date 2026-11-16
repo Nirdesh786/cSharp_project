@@ -1,0 +1,62 @@
+@model MediCase.Web.Models.Entities.MedicalHistory
+@{
+    ViewData["Title"] = "AI Clinical Summary Review";
+    var summary = ViewBag.Summary as MediCase.Web.Models.Entities.ClinicalSummary;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card rounded-4 border-0 shadow-sm p-4 p-md-5 bg-white">
+                <div class="text-center mb-4">
+                    <span class="badge bg-success-subtle text-success mb-2 px-3 py-1 rounded-pill fw-semibold">Intake Complete</span>
+                    <h3 class="fw-bold text-dark">Your Case Summary Has Been Recorded</h3>
+                    <p class="text-secondary small">Review your symptoms and information below before meeting your consulting doctor.</p>
+                </div>
+
+                @if (summary != null)
+                {
+                    <div class="card border rounded-3 p-4 bg-light mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-primary mb-0"><i class="bi bi-robot me-2"></i>Structured AI Clinical Case Draft</h5>
+                            <span class="badge bg-secondary">Status: @summary.Status</span>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong class="text-secondary small">EXECUTIVE IMPRESSION:</strong>
+                            <p class="mb-1 text-dark">@summary.ExecutiveSummary</p>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong class="text-secondary small">HISTORY OF PRESENT ILLNESS:</strong>
+                            <p class="mb-1 text-dark">@summary.HpiNarrative</p>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong class="text-secondary small">ALLERGIES & MEDICATIONS:</strong>
+                            <p class="mb-1 text-dark">@summary.MedicationsAndAllergies</p>
+                        </div>
+
+                        <div class="mb-3">
+                            <strong class="text-secondary small">AYUSH OBSERVATIONS:</strong>
+                            <p class="mb-1 text-dark">@summary.AyushObservationsSummary</p>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(summary.SummaryHindi))
+                        {
+                            <div class="p-3 bg-white rounded border small mt-2">
+                                <strong class="text-secondary">हिंदी सारांश (Hindi Summary):</strong>
+                                <p class="mb-0 text-dark">@summary.SummaryHindi</p>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary fw-semibold">Go to My Portal</a>
+                    <a asp-action="UploadDocuments" class="btn btn-primary fw-bold"><i class="bi bi-cloud-arrow-up me-2"></i>Upload Previous Reports & Prescriptions</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

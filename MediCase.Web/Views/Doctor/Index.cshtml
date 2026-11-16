@@ -1,0 +1,138 @@
+@model List<MediCase.Web.Models.Entities.OpdToken>
+@{
+    ViewData["Title"] = "Doctor OPD Clinical Dashboard";
+    var doctor = ViewBag.DoctorProfile as MediCase.Web.Models.Entities.DoctorProfile;
+    var recent = ViewBag.RecentConsultations as List<MediCase.Web.Models.Entities.Consultation>;
+}
+
+<div class="container-fluid px-md-4 py-4">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">Doctor OPD Consultation Center</h3>
+            <p class="text-secondary mb-0">
+                Logged in as: <strong class="text-primary">@(doctor?.User?.FullName ?? "Dr. Ananya Iyer, MD (Ayu)")</strong> | Department: <span class="badge bg-light text-dark border">@(doctor?.Department?.Name ?? "Kayachikitsa")</span>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            @if (ViewBag.ActiveEmergencyCount > 0)
+            {
+                <span class="badge bg-danger p-2 fs-6 rounded-3 d-flex align-items-center">
+                    <i class="bi bi-bell-fill me-2"></i> @ViewBag.ActiveEmergencyCount Active Emergency Triage Cases!
+                </span>
+            }
+            <span class="badge bg-success-subtle text-success p-2 fs-6 rounded-3">
+                <i class="bi bi-check-circle-fill me-1"></i> OPD Online & Ready
+            </span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row g-4">
+        <!-- Waiting OPD Queue -->
+        <div class="col-lg-7">
+            <div class="card rounded-4 border-0 shadow-sm">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-people-fill text-primary me-2"></i>Today's OPD Queue & Patient Intake</h5>
+                    <span class="badge bg-primary rounded-pill">@Model.Count(t => !t.IsServed) Waiting</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Token</th>
+                                <th>Patient Name</th>
+                                <th>MRN & ABHA</th>
+                                <th>Priority</th>
+                                <th>Chief Complaint</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">No waiting patients in queue for today.</td>
+                                </tr>
+                            }
+                            @foreach (var token in Model)
+                            {
+                                <tr class="@(token.Priority == MediCase.Web.Models.Enums.QueuePriority.Emergency ? "table-danger" : "")">
+                                    <td>
+                                        <span class="fw-bold text-dark">@token.TokenNumber</span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@token.Appointment.PatientProfile.FullName</div>
+                                        <div class="small text-muted">@token.Appointment.PatientProfile.Gender, @(DateTime.Today.Year - token.Appointment.PatientProfile.DateOfBirth.Year) yrs</div>
+                                    </td>
+                                    <td>
+                                        <div class="small fw-semibold">@token.Appointment.PatientProfile.PatientRegistrationNumber</div>
+                                        <div class="small text-secondary">ABHA: @(token.Appointment.PatientProfile.AbhaAddress ?? "N/A")</div>
+                                    </td>
+                                    <td>
+                                        @if (token.Priority == MediCase.Web.Models.Enums.QueuePriority.Emergency)
+                                        {
+                                            <span class="badge badge-emergency">EMERGENCY</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">@token.Priority</span>
+                                        }
+                                    </td>
+                                    <td class="small text-muted" style="max-width: 180px;">
+                                        @(token.Appointment.ReasonForVisit ?? "Routine checkup")
+                                    </td>
+                                    <td>
+                                        <a asp-action="Consultation" asp-route-patientId="@token.Appointment.PatientProfileId" asp-route-appointmentId="@token.AppointmentId" class="btn btn-primary btn-sm fw-semibold">
+                                            <i class="bi bi-stethoscope me-1"></i>Consult
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Consultations & History Quick Look -->
+        <div class="col-lg-5">
+            <div class="card rounded-4 border-0 shadow-sm mb-4">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-journal-medical text-teal me-2"></i>Recent Consultations & Prescriptions</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        @if (recent == null || !recent.Any())
+                        {
+                            <li class="list-group-item text-center text-muted py-3">No recent consultations recorded today.</li>
+                        }
+                        else
+                        {
+                            @foreach (var c in recent)
+                            {
+                                <li class="list-group-item p-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="fw-bold text-dark">@c.PatientProfile.FullName</div>
+                                            <div class="small text-muted">Diagnosis: <span class="text-primary fw-medium">@c.AssessmentNotes</span></div>
+                                            <div class="small text-secondary">@c.ConsultationDate.ToLocalTime().ToString("g")</div>
+                                        </div>
+                                        <div>
+                                            @if (c.Prescription != null)
+                                            {
+                                                <a asp-action="PrescriptionPreview" asp-route-prescriptionId="@c.Prescription.Id" class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-file-earmark-medical me-1"></i>Rx
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

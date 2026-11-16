@@ -1,0 +1,222 @@
+@{
+    ViewData["Title"] = "Multilingual Voice Case-Taking Assistant";
+    var patient = ViewBag.Patient as MediCase.Web.Models.Entities.PatientProfile;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card rounded-4 border-0 shadow-sm p-4 p-md-5 bg-white text-center">
+                <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2 rounded-pill fw-semibold">Conversational Speech Intake</span>
+                <h2 class="fw-bold text-dark mb-2">Speak Your Health Symptoms</h2>
+                <p class="text-secondary small mb-4">
+                    Speak naturally in your preferred language. MediCase AI converts your answers into clinical history fields for the doctor.
+                </p>
+
+                <!-- Language Selector -->
+                <div class="row justify-content-center mb-4">
+                    <div class="col-md-5">
+                        <select id="voiceLang" class="form-select text-center fw-semibold">
+                            <option value="en-IN" selected>English (India)</option>
+                            <option value="hi-IN">हिंदी (Hindi)</option>
+                            <option value="bn-IN">বাংলা (Bengali)</option>
+                            <option value="ta-IN">தமிழ் (Tamil)</option>
+                            <option value="te-IN">తెలుగు (Telugu)</option>
+                            <option value="mr-IN">मराठी (Marathi)</option>
+                            <option value="gu-IN">ગુજરાતી (Gujarati)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Active Question Box -->
+                <div class="p-4 bg-light rounded-4 mb-4 border">
+                    <div class="text-muted small fw-bold text-uppercase mb-1" id="stepCounter">Question 1 of 4</div>
+                    <h4 class="fw-bold text-primary mb-3" id="currentQuestionText">What is the main health complaint or symptom bothering you today?</h4>
+                    <p class="text-secondary small mb-3" id="questionHint">Mention where it hurts, how long it has been present, and its severity.</p>
+                    
+                    <button class="btn btn-outline-secondary btn-sm" onclick="speakCurrentQuestion()">
+                        <i class="bi bi-volume-up-fill me-1"></i>Listen to Question
+                    </button>
+                </div>
+
+                <!-- Speech Mic Action -->
+                <div class="mb-4">
+                    <button id="micBtn" class="btn btn-primary rounded-circle p-4 shadow" style="width: 90px; height: 90px;" onclick="toggleRecording()">
+                        <i class="bi bi-mic-fill fs-2" id="micIcon"></i>
+                    </button>
+                    <div class="small text-muted mt-2 fw-semibold" id="micStatus">Tap microphone to answer</div>
+                </div>
+
+                <!-- Live Transcript Area -->
+                <div class="mb-4 text-start">
+                    <label class="form-label small fw-semibold text-secondary">Your Transcribed Response (Editable):</label>
+                    <textarea id="liveTranscript" class="form-control" rows="3" placeholder="Voice transcription will appear here..."></textarea>
+                </div>
+
+                <!-- Stepper Buttons -->
+                <div class="d-flex justify-content-between">
+                    <button id="prevBtn" class="btn btn-outline-secondary fw-semibold" onclick="prevQuestion()" disabled>Previous</button>
+                    <button id="nextBtn" class="btn btn-primary fw-bold px-4" onclick="nextQuestion()">Next Question <i class="bi bi-arrow-right ms-1"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const questions = [
+        {
+            key: "chiefComplaint",
+            title: "What is the main health complaint or symptom bothering you today?",
+            hint: "Please describe what hurts, duration (e.g. 2 months), and severity."
+        },
+        {
+            key: "hpiProgression",
+            title: "How did it start, and what makes the discomfort better or worse?",
+            hint: "Mention aggravating factors like cold climate, exertion, or foods."
+        },
+        {
+            key: "allergies",
+            title: "Do you have any known allergies to medicines or food items?",
+            hint: "For example: Sulphonamides, Penicillin, or lactose intolerance."
+        },
+        {
+            key: "medications",
+            title: "Are you currently taking any daily medicines or home remedies?",
+            hint: "Mention ongoing blood pressure, diabetes, or pain medications."
+        }
+    ];
+
+    let currentStep = 0;
+    const collectedData = {
+        patientProfileId: @(patient?.Id ?? 1),
+        chiefComplaint: "",
+        hpiProgression: "",
+        drugAllergiesDetails: "",
+        currentMedications: ""
+    };
+
+    let isRecording = false;
+    let recognition = null;
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        recognition = new SpeechRec();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onresult = function(event) {
+            let transcript = '';
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                transcript += event.results[i][0].transcript;
+            }
+            document.getElementById('liveTranscript').value = transcript;
+        };
+
+        recognition.onerror = function() {
+            stopRecording();
+        };
+
+        recognition.onend = function() {
+            stopRecording();
+        };
+    }
+
+    function toggleRecording() {
+        if (!recognition) {
+            alert("Browser speech recognition is not supported in this browser. Please use text entry.");
+            return;
+        }
+        if (isRecording) {
+            stopRecording();
+        } else {
+            startRecording();
+        }
+    }
+
+    function startRecording() {
+        const lang = document.getElementById('voiceLang').value;
+        recognition.lang = lang;
+        recognition.start();
+        isRecording = true;
+        document.getElementById('micIcon').className = "bi bi-stop-fill fs-2 text-warning";
+        document.getElementById('micStatus').innerText = "Listening... Speak clearly into your microphone.";
+    }
+
+    function stopRecording() {
+        if (recognition && isRecording) {
+            recognition.stop();
+        }
+        isRecording = false;
+        document.getElementById('micIcon').className = "bi bi-mic-fill fs-2";
+        document.getElementById('micStatus').innerText = "Recording paused. Tap to record again or click Next.";
+    }
+
+    function speakCurrentQuestion() {
+        if ('speechSynthesis' in window) {
+            const text = questions[currentStep].title;
+            const utter = new SpeechSynthesisUtterance(text);
+            const lang = document.getElementById('voiceLang').value;
+            utter.lang = lang;
+            window.speechSynthesis.speak(utter);
+        }
+    }
+
+    function nextQuestion() {
+        stopRecording();
+        const text = document.getElementById('liveTranscript').value;
+        const currentKey = questions[currentStep].key;
+
+        if (currentKey === "chiefComplaint") collectedData.chiefComplaint = text;
+        else if (currentKey === "hpiProgression") collectedData.hpiProgression = text;
+        else if (currentKey === "allergies") {
+            collectedData.drugAllergiesDetails = text;
+            collectedData.hasDrugAllergies = text.length > 3 && !text.toLowerCase().includes("none") && !text.toLowerCase().includes("no");
+        }
+        else if (currentKey === "medications") collectedData.currentMedications = text;
+
+        if (currentStep < questions.length - 1) {
+            currentStep++;
+            renderStep();
+        } else {
+            // Submit voice intake
+            submitIntake();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentStep > 0) {
+            currentStep--;
+            renderStep();
+        }
+    }
+
+    function renderStep() {
+        document.getElementById('stepCounter').innerText = `Question ${currentStep + 1} of ${questions.length}`;
+        document.getElementById('currentQuestionText').innerText = questions[currentStep].title;
+        document.getElementById('questionHint').innerText = questions[currentStep].hint;
+        document.getElementById('liveTranscript').value = "";
+        document.getElementById('prevBtn').disabled = (currentStep === 0);
+        document.getElementById('nextBtn').innerText = (currentStep === questions.length - 1) ? "Submit Case Intake" : "Next Question";
+    }
+
+    function submitIntake() {
+        document.getElementById('micStatus').innerText = "Submitting voice intake & analyzing symptoms...";
+        fetch('@Url.Action("SubmitVoiceIntake", "Patient")', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+            },
+            body: JSON.stringify(collectedData)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = '@Url.Action("SummaryReview", "Patient")?historyId=' + data.historyId;
+            }
+        });
+    }
+</script>
+}

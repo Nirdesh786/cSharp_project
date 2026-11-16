@@ -1,0 +1,113 @@
+@{
+    ViewData["Title"] = "MediCase - AI Digital Patient History Platform";
+}
+
+<div class="bg-white border-bottom py-5">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2 rounded-pill fw-semibold">Smart India Hackathon 2026 • SIH26047</span>
+                <h1 class="display-5 fw-bolder text-dark mb-3">AI-Powered Patient History & AYUSH Clinical Management</h1>
+                <p class="lead text-secondary mb-4">
+                    Eliminating the burden of manual patient case-taking with guided multilingual intake, speech conversations, automated medical report OCR, AYUSH Ashtavidha assessment, and ABDM FHIR interoperability.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg fw-bold px-4 shadow-sm">
+                        <i class="bi bi-person-plus me-2"></i>Patient Self-Intake
+                    </a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary btn-lg fw-bold px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Staff & Doctor Login
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card shadow rounded-4 border-0 p-4 bg-light">
+                    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-hospital text-primary me-2"></i>Ministry of AYUSH Deployment</h5>
+                    <div class="p-3 bg-white rounded-3 border mb-3">
+                        <div class="small fw-bold text-secondary">INSTITUTE</div>
+                        <div class="fw-bold text-dark">All India Institute of Ayurveda (AIIA)</div>
+                        <div class="small text-muted">New Delhi, India</div>
+                    </div>
+                    <div class="row g-2 text-center">
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 border">
+                                <div class="fs-4 fw-bold text-primary">7 Roles</div>
+                                <div class="small text-muted">Full RBAC</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 border">
+                                <div class="fs-4 fw-bold text-teal">FHIR R4</div>
+                                <div class="small text-muted">ABDM Sandbox</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 border">
+                                <div class="fs-4 fw-bold text-success">OCR NLP</div>
+                                <div class="small text-muted">Document Parsing</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-white rounded-3 border">
+                                <div class="fs-4 fw-bold text-danger">Red Flags</div>
+                                <div class="small text-muted">Urgent Triage</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-dark">Comprehensive Platform Capabilities</h2>
+        <p class="text-secondary">Designed specifically for Indian clinical workflows and Ayurvedic clinical institutions</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 p-4 rounded-4">
+                <div class="fs-1 text-primary mb-3"><i class="bi bi-card-checklist"></i></div>
+                <h5 class="fw-bold">Intelligent Guided Case-Taking</h5>
+                <p class="text-secondary small">Comprehensive SOCRATES pain analysis, Chief Complaints, HPI, past medical illnesses, medications, drug allergies, and Review of Systems (ROS).</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 rounded-4">
+                <div class="fs-1 text-success mb-3"><i class="bi bi-mic-fill"></i></div>
+                <h5 class="fw-bold">Multilingual Voice Interview</h5>
+                <p class="text-secondary small">Voice and conversational question-by-question intake with speech recognition in Indian languages, text-to-speech feedback, and elderly-friendly modes.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 rounded-4">
+                <div class="fs-1 text-warning mb-3"><i class="bi bi-flower1"></i></div>
+                <h5 class="fw-bold">AYUSH Specialized Pariksha</h5>
+                <p class="text-secondary small">Dedicated forms for Trividha (Darshana, Sparshana, Prashna), Ashtavidha (Nadi, Mutra, Mala, Jihva, etc.), and Dashavidha (Prakriti, Vikriti, Agni) assessments.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 rounded-4">
+                <div class="fs-1 text-info mb-3"><i class="bi bi-file-earmark-text"></i></div>
+                <h5 class="fw-bold">Document OCR & Timeline</h5>
+                <p class="text-secondary small">Automatic text, diagnosis, medication, and lab result extraction from uploaded PDF prescriptions and lab reports, verified by physicians.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 rounded-4">
+                <div class="fs-1 text-danger mb-3"><i class="bi bi-shield-exclamation"></i></div>
+                <h5 class="fw-bold">Emergency & Red-Flag Safety</h5>
+                <p class="text-secondary small">Rule-based clinical triage engine instantly flagging chest pain, respiratory distress, hypoxemia, or acute neurological deficits before doctor review.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4 rounded-4">
+                <div class="fs-1 text-secondary mb-3"><i class="bi bi-qr-code"></i></div>
+                <h5 class="fw-bold">ABDM & FHIR R4 Ready</h5>
+                <p class="text-secondary small">ABHA ID linking with consent management, instant FHIR R4 JSON bundle generation, and QR code patient record identification.</p>
+            </div>
+        </div>
+    </div>
+</div>

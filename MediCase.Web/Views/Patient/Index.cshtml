@@ -1,0 +1,109 @@
+@model MediCase.Web.Models.Entities.PatientProfile
+@{
+    ViewData["Title"] = "Patient Health Records & Portal";
+}
+
+<div class="container py-4">
+    <!-- Header with QR Code & ABHA -->
+    <div class="card rounded-4 border-0 shadow-sm p-4 mb-4 bg-white">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3">
+                    @if (!string.IsNullOrEmpty(Model.QrCodeBase64))
+                    {
+                        <img src="@Model.QrCodeBase64" alt="Patient QR Code" style="width: 85px; height: 85px;" class="border rounded-3 p-1 shadow-sm" />
+                    }
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h3 class="fw-bold mb-0 text-dark">@Model.FullName</h3>
+                            <span class="badge bg-primary">@Model.PatientRegistrationNumber</span>
+                        </div>
+                        <div class="text-secondary small mt-1">
+                            ABHA Address: <strong class="text-primary">@(Model.AbhaAddress ?? "Not linked")</strong> | Blood Group: @Model.BloodGroup | Gender: @Model.Gender
+                        </div>
+                        <div class="text-muted small">
+                            Phone: @Model.PhoneNumber | Email: @Model.Email
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a asp-action="IntakeForm" class="btn btn-primary btn-sm fw-bold me-2">
+                    <i class="bi bi-file-earmark-plus me-1"></i>New Case Intake
+                </a>
+                <a asp-action="VoiceInterview" class="btn btn-outline-primary btn-sm fw-bold">
+                    <i class="bi bi-mic me-1"></i>Voice Intake
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Records Grid -->
+    <div class="row g-4">
+        <!-- Prescriptions -->
+        <div class="col-lg-6">
+            <div class="card rounded-4 border-0 shadow-sm p-4 bg-white h-100">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-prescription text-primary me-2"></i>My Approved Prescriptions</h5>
+                @if (!Model.Consultations.Any(c => c.Prescription != null))
+                {
+                    <p class="text-muted small">No prescriptions issued yet.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var c in Model.Consultations.Where(c => c.Prescription != null))
+                        {
+                            <li class="list-group-item px-0 py-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-bold text-primary">@c.Prescription!.PrescriptionNumber</div>
+                                        <div class="small text-dark">Diagnosis: @c.Prescription.Diagnosis</div>
+                                        <div class="small text-muted">Issued: @c.Prescription.IssuedAt.ToLocalTime().ToString("dd-MMM-yyyy")</div>
+                                    </div>
+                                    <div>
+                                        <a asp-controller="Doctor" asp-action="PrescriptionPreview" asp-route-prescriptionId="@c.Prescription.Id" class="btn btn-outline-primary btn-sm">
+                                            <i class="bi bi-file-earmark-pdf me-1"></i>View / Print
+                                        </a>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <!-- OPD Tokens & Appointments -->
+        <div class="col-lg-6">
+            <div class="card rounded-4 border-0 shadow-sm p-4 bg-white h-100">
+                <h5 class="fw-bold text-dark mb-3"><i class="bi bi-ticket-perforated text-teal me-2"></i>OPD Appointments & Queue Tokens</h5>
+                @if (!Model.Appointments.Any())
+                {
+                    <p class="text-muted small">No active or previous appointments.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var appt in Model.Appointments)
+                        {
+                            <li class="list-group-item px-0 py-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-bold text-dark">@appt.ReasonForVisit</div>
+                                        <div class="small text-secondary">Token: <span class="badge bg-secondary">@(appt.OpdToken?.TokenNumber ?? "Pending")</span></div>
+                                        <div class="small text-muted">Date: @appt.AppointmentDateTime.ToLocalTime().ToString("g")</div>
+                                    </div>
+                                    <div>
+                                        <span class="badge @(appt.Status == MediCase.Web.Models.Enums.AppointmentStatus.Completed ? "bg-success" : "bg-warning text-dark")">
+                                            @appt.Status
+                                        </span>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

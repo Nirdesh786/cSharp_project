@@ -1,0 +1,176 @@
+@model MediCase.Web.Models.Entities.AyushAssessment
+@{
+    ViewData["Title"] = "Ayurvedic Clinical Assessment (Pariksha)";
+    var patient = ViewBag.Patient as MediCase.Web.Models.Entities.PatientProfile;
+    int? consultId = ViewBag.ConsultationId;
+}
+
+<div class="container py-4">
+    <div class="card rounded-4 border-0 shadow-sm p-4 mb-4 bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge badge-ayush mb-2 px-3 py-1 rounded-pill">Ministry of AYUSH • AIIA Protocol</span>
+                <h3 class="fw-bold mb-1">Ayurvedic Clinical Pariksha & Diagnosis</h3>
+                <p class="text-secondary small mb-0">Patient: <strong>@patient?.FullName</strong> | MRN: @patient?.PatientRegistrationNumber</p>
+            </div>
+            <div>
+                <a asp-controller="Doctor" asp-action="Consultation" asp-route-patientId="@patient?.Id" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Consultation</a>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["AyushSuccess"] != null)
+    {
+        <div class="alert alert-success rounded-3 small mb-4">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["AyushSuccess"]
+        </div>
+    }
+
+    <form asp-action="SaveAssessment" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="PatientProfileId" />
+        <input type="hidden" asp-for="ConsultationId" />
+
+        <!-- 1. Trividha Pariksha (Threefold Clinical Examination) -->
+        <div class="card rounded-4 border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="bi bi-eye-fill text-warning me-2"></i>1. Trividha Pariksha (Threefold Examination)</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="DarshanaNotes" class="form-label small fw-semibold text-secondary">Darshana (Visual Inspection / Gait)</label>
+                        <textarea asp-for="DarshanaNotes" class="form-control" rows="3" placeholder="Gait, facies, posture, visible swelling or skin color..."></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="SparshanaNotes" class="form-label small fw-semibold text-secondary">Sparshana (Palpation / Temperature / Tenderness)</label>
+                        <textarea asp-for="SparshanaNotes" class="form-control" rows="3" placeholder="Local warmth, tenderness, joint crepitus, edema..."></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PrashnaNotes" class="form-label small fw-semibold text-secondary">Prashna (Interrogation / Symptom Timeline)</label>
+                        <textarea asp-for="PrashnaNotes" class="form-control" rows="3" placeholder="Aggravation times, appetite, sleep quality, bowel habits..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Ashtavidha Pariksha (Eightfold Diagnostic Examination) -->
+        <div class="card rounded-4 border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="bi bi-flower1 text-teal me-2"></i>2. Ashtavidha Pariksha (Eightfold Clinical Examination)</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                        <label asp-for="NadiPariksha" class="form-label small fw-semibold text-secondary">Nadi (Pulse)</label>
+                        <select asp-for="NadiPariksha" class="form-select">
+                            <option value="Vata Pradhana (Sarpagati)">Vata (Sarpagati - Leaping/Serpentine)</option>
+                            <option value="Pitta Pradhana (Mandukagati)">Pitta (Mandukagati - Frog-like)</option>
+                            <option value="Kapha Pradhana (Hamsagati)">Kapha (Hamsagati - Swan-like)</option>
+                            <option value="Vata-Kapha Pradhana" selected>Vata-Kapha Pradhana</option>
+                            <option value="Tridoshaja (Sannipata)">Tridoshaja (Sannipata)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="JihvaPariksha" class="form-label small fw-semibold text-secondary">Jihva (Tongue Examination)</label>
+                        <select asp-for="JihvaPariksha" class="form-select">
+                            <option value="Nirama (Clean, pink, moist)">Nirama (Normal / Clean)</option>
+                            <option value="Sama (White coated with Ama)" selected>Sama (White Coated - Ama)</option>
+                            <option value="Ruksha / Kantaka (Dry & Fissured)">Ruksha / Fissured (Vata)</option>
+                            <option value="Rakta (Red / Inflamed)">Rakta / Red (Pitta)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="MutraPariksha" class="form-label small fw-semibold text-secondary">Mutra (Urine)</label>
+                        <input asp-for="MutraPariksha" class="form-control" placeholder="Prakruta, Pandu, Haridra" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="MalaPariksha" class="form-label small fw-semibold text-secondary">Mala (Stool / Bowels)</label>
+                        <input asp-for="MalaPariksha" class="form-control" placeholder="Vibandha (Constipation), Sama" />
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label asp-for="ShabdaPariksha" class="form-label small fw-semibold text-secondary">Shabda (Voice / Speech)</label>
+                        <input asp-for="ShabdaPariksha" class="form-control" placeholder="Prakruta / Clear" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="SparshaPariksha" class="form-label small fw-semibold text-secondary">Sparsha (Skin Texture / Touch)</label>
+                        <input asp-for="SparshaPariksha" class="form-control" placeholder="Sheeta (Cold), Ushna, Ruksha" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="DrikPariksha" class="form-label small fw-semibold text-secondary">Drik (Eyes / Sclera)</label>
+                        <input asp-for="DrikPariksha" class="form-control" placeholder="Prakruta, Haridra, Shveta" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="AkritiPariksha" class="form-label small fw-semibold text-secondary">Akriti (Build / Body Facies)</label>
+                        <input asp-for="AkritiPariksha" class="form-control" placeholder="Madhyama, Sthula, Krisha" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Dashavidha Pariksha & Chikitsa Sutra -->
+        <div class="card rounded-4 border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="bi bi-diagram-3-fill text-primary me-2"></i>3. Dashavidha Assessment & Chikitsa Sutra</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="Prakriti" class="form-label small fw-semibold text-secondary">Prakriti (Baseline Constitution)</label>
+                        <select asp-for="Prakriti" class="form-select">
+                            <option value="Vata-Pitta" selected>Vata-Pitta</option>
+                            <option value="Pitta-Kapha">Pitta-Kapha</option>
+                            <option value="Vata-Kapha">Vata-Kapha</option>
+                            <option value="Samadosha">Samadosha (Balanced)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Vikriti" class="form-label small fw-semibold text-secondary">Vikriti (Pathological Morbidity)</label>
+                        <input asp-for="Vikriti" class="form-control" placeholder="Vata-Kapha Prakopa with Ama" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Agni" class="form-label small fw-semibold text-secondary">Agni (Digestive Fire)</label>
+                        <select asp-for="Agni" class="form-select">
+                            <option value="Samagni">Samagni (Balanced)</option>
+                            <option value="Mandagni" selected>Mandagni (Sluggish / Low)</option>
+                            <option value="Tikshnagni">Tikshnagni (Hyper-metabolic)</option>
+                            <option value="Vishamagni">Vishamagni (Irregular)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label asp-for="Koshtha" class="form-label small fw-semibold text-secondary">Koshtha (Alimentary Tract)</label>
+                        <select asp-for="Koshtha" class="form-select">
+                            <option value="Mridu">Mridu (Soft / Sensitive)</option>
+                            <option value="Madhyama">Madhyama (Moderate)</option>
+                            <option value="Krura" selected>Krura (Hard / Constipated)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="DhatuInvolved" class="form-label small fw-semibold text-secondary">Dhatu Involved</label>
+                        <input asp-for="DhatuInvolved" class="form-control" placeholder="Asthi, Majja, Sandhi" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="SrotasInvolved" class="form-label small fw-semibold text-secondary">Srotas (Channels)</label>
+                        <input asp-for="SrotasInvolved" class="form-control" placeholder="Asthivaha, Annavaha" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ChikitsaSutra" class="form-label small fw-semibold text-secondary">Chikitsa Sutra (Ayurvedic Treatment Principle)</label>
+                    <textarea asp-for="ChikitsaSutra" class="form-control" rows="2" placeholder="e.g. Deepana-Pachana (Ama digestive therapy) followed by Snehana, Swedana, and Rasayana..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold shadow-sm">
+            <i class="bi bi-save me-2"></i>Save AYUSH Assessment Record
+        </button>
+    </form>
+</div>
