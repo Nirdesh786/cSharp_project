@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  medicase-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: medicase_app
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - DatabaseProvider=PostgreSql
+      - ConnectionStrings__DefaultConnection=Host=medicase-db;Port=5432;Database=medicasedb;Username=medicase_user;Password=medicase_secret;
+    depends_on:
+      - medicase-db
+    restart: unless-stopped
+
+  medicase-db:
+    image: postgres:16-alpine
+    container_name: medicase_postgres
+    environment:
+      POSTGRES_DB: medicasedb
+      POSTGRES_USER: medicase_user
+      POSTGRES_PASSWORD: medicase_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - medicase_pgdata:/var/lib/postgresql/data
+      - ./database/scripts/02_init_postgresql.sql:/docker-entrypoint-initdb.d/02_init_postgresql.sql
+    restart: unless-stopped
+
+volumes:
+  medicase_pgdata:

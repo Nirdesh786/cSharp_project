@@ -1,0 +1,12 @@
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+.vs/
+.idea/
+.vscode/
+TestResults/
+*.user
+*.suo
+.env

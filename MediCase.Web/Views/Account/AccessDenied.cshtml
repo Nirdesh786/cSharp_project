@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Access Restricted";
+}
+
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card p-5 border-0 shadow-sm rounded-4">
+                <div class="text-danger mb-3">
+                    <i class="bi bi-shield-lock-fill" style="font-size: 3.5rem;"></i>
+                </div>
+                <h3 class="fw-bold text-dark">Access Restricted</h3>
+                <p class="text-secondary small mb-4">
+                    Your current account does not have authorization to view this medical module or perform this action. Clinical records are protected under role-based healthcare security policies.
+                </p>
+                <div>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-primary fw-bold">Return to Home</a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary fw-semibold ms-2">Switch Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
