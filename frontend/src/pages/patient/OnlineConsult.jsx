@@ -35,9 +35,9 @@ export default function OnlineConsult() {
               <div className="mb-3">
                 <label className="form-label small fw-semibold">Consulting Specialist</label>
                 <select className="form-select" value={selectedDoctor} onChange={e => setSelectedDoctor(e.target.value)}>
-                  <option>Dr. Ananya Iyer (Kayachikitsa)</option>
-                  <option>Dr. Ramesh Kumar (Panchakarma)</option>
-                  <option>Dr. Vikram Singh (Shalya Tantra)</option>
+                  <option>Dr. Ananya Iyer (General Medicine)</option>
+                  <option>Dr. Ramesh Kumar (Detoxification & Rejuvenation Therapy)</option>
+                  <option>Dr. Vikram Singh (Surgery & Wound Care)</option>
                   <option>Dr. Meera Joshi (Integrative Medicine)</option>
                 </select>
               </div>

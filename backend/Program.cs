@@ -60,6 +60,8 @@ builder.Services.AddScoped<IClinicalSummaryService, ClinicalSummaryService>();
 builder.Services.AddScoped<IQrCodeService, QrCodeService>();
 builder.Services.AddScoped<IFhirExportService, FhirExportService>();
 builder.Services.AddScoped<IOcrExtractionService, OcrExtractionService>();
+builder.Services.AddScoped<IVitalsCalculationService, VitalsCalculationService>();
+builder.Services.AddScoped<IPdfGeneratorService, PdfGeneratorService>();
 
 builder.Services.AddControllersWithViews()
     .AddJsonOptions(options =>

@@ -39,11 +39,11 @@ export default function AiAssistant() {
       }
       // Bed queries
       else if (q.includes('bed') || q.includes('ward') || q.includes('admit')) {
-        reply = '🛏️ **Current Bed Availability at AIIA:**\n\n• General Ward A: 8/20 available\n• Panchakarma Wing: 3/10 available\n• Private Rooms: 2/8 available\n• ICU / Emergency: 1/6 available\n\nTo request admission, please contact the reception or book an appointment with your doctor first.';
+        reply = '🛏️ **Current Bed Availability at AIIA:**\n\n• General Ward A: 8/20 available\n• Detoxification & Wellness Wing: 3/10 available\n• Private Rooms: 2/8 available\n• ICU / Emergency: 1/6 available\n\nTo request admission, please contact the reception or book an appointment with your doctor first.';
       }
       // Doctor queries
       else if (q.includes('doctor') || q.includes('specialist') || q.includes('physician')) {
-        reply = '👨‍⚕️ **Available Doctors at AIIA Today:**\n\n• Dr. Ananya Iyer – Kayachikitsa (General Medicine)\n• Dr. Ramesh Kumar – Panchakarma\n• Dr. Priya Sharma – Panchakarma\n• Dr. Vikram Singh – Shalya Tantra (Surgery)\n• Dr. Meera Joshi – Integrative Medicine\n• Dr. Ahmed Khan – Emergency Medicine\n\nUse "Book Appointment" in the sidebar to schedule a visit.';
+        reply = '👨‍⚕️ **Available Doctors at AIIA Today:**\n\n• Dr. Ananya Iyer – Kayachikitsa (General Medicine)\n• Dr. Ramesh Kumar – Detoxification & Cleanse Therapy\n• Dr. Priya Sharma – Detoxification & Rejuvenation Therapy\n• Dr. Vikram Singh – Shalya Tantra (Surgery)\n• Dr. Meera Joshi – Integrative Medicine\n• Dr. Ahmed Khan – Emergency Medicine\n\nUse "Book Appointment" in the sidebar to schedule a visit.';
       }
       // Symptom queries
       else if (q.includes('fever') || q.includes('cough') || q.includes('pain') || q.includes('headache') || q.includes('nausea') || q.includes('vomit')) {
@@ -59,7 +59,7 @@ export default function AiAssistant() {
       }
       // Operation theatre
       else if (q.includes('operation') || q.includes('surgery') || q.includes('theatre') || q.includes('ot')) {
-        reply = '🏥 **Operation Theatre (OT) at AIIA:**\n\n• OT 1 – Shalya Tantra (General Surgery)\n• OT 2 – Panchakarma Procedures\n• OT 3 – Emergency/Minor Procedures\n\n**Next available slots:** Contact Dr. Vikram Singh (Shalya Tantra)\n\n⚠️ OT booking requires prior consultation and doctor\'s recommendation. Please book an appointment first.';
+        reply = '🏥 **Operation Theatre (OT) at AIIA:**\n\n• OT 1 – General Surgery & Wound Care\n• OT 2 – Detoxification & Specialized Rejuvenation Procedures\n• OT 3 – Emergency / Minor Procedures\n\n**Next available slots:** Contact Dr. Vikram Singh (Surgery)\n\n⚠️ OT booking requires prior consultation and doctor\'s recommendation. Please book an appointment first.';
       }
       // Default
       else {

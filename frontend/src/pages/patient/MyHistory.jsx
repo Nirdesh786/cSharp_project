@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import PatientTimeline from '../../components/PatientTimeline';
 
 export default function MyHistory() {
   const [data, setData] = useState(null);
@@ -9,12 +10,17 @@ export default function MyHistory() {
 
   return (
     <div className="p-4">
-      <div className="d-flex align-items-center gap-2 mb-4">
-        <i className="bi bi-file-medical text-primary fs-4"></i>
-        <div>
-          <h5 className="fw-bold mb-0">My Health History</h5>
-          <div className="text-muted small">Complete medical history and AYUSH assessment</div>
+      <div className="d-flex align-items-center justify-content-between mb-4">
+        <div className="d-flex align-items-center gap-2">
+          <i className="bi bi-file-medical text-primary fs-4"></i>
+          <div>
+            <h5 className="fw-bold mb-0">My Health History</h5>
+            <div className="text-muted small">Complete medical history, AYUSH assessment & timeline</div>
+          </div>
         </div>
+        <button className="btn btn-outline-danger btn-sm fw-bold" onClick={() => window.open('/api/api/patient/1/casesheet/pdf', '_blank')}>
+          <i className="bi bi-file-earmark-pdf-fill me-1"></i>Download Official PDF Case Sheet
+        </button>
       </div>
 
       {data ? (
@@ -77,6 +83,11 @@ export default function MyHistory() {
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Longitudinal Timeline Component */}
+          <div className="col-12">
+            <PatientTimeline patientId={1} />
           </div>
 
           {/* Upload section */}

@@ -15,8 +15,8 @@ export default function MyPrescriptions() {
       status: 'Active',
     },
     {
-      id: 'RX-2026-000', date: '2026-09-15', doctor: 'Dr. Ramesh Kumar', dept: 'Panchakarma',
-      diagnosis: 'Virechana Preparation – Pitta Shodhana',
+      id: 'RX-2026-000', date: '2026-09-15', doctor: 'Dr. Ramesh Kumar', dept: 'Detoxification & Rejuvenation Therapy',
+      diagnosis: 'Therapeutic Cleansing Preparation – Metabolic Shodhana',
       medicines: [
         { name: 'Castor Oil (Eranda Taila)', dosage: '30ml with warm milk', timing: 'Morning (empty stomach)', duration: '1 day (procedure)' },
       ],
@@ -46,8 +46,8 @@ export default function MyPrescriptions() {
                 <i className="bi bi-person me-1"></i>{rx.doctor} · {rx.dept} · <i className="bi bi-calendar3 me-1"></i>{rx.date}
               </div>
             </div>
-            <button className="btn btn-outline-secondary btn-sm">
-              <i className="bi bi-download me-1"></i>Download PDF
+            <button className="btn btn-outline-danger btn-sm fw-semibold" onClick={() => window.open('/api/api/patient/1/casesheet/pdf', '_blank')}>
+              <i className="bi bi-file-earmark-pdf me-1"></i>Download Official PDF Case Sheet
             </button>
           </div>
 

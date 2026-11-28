@@ -61,8 +61,8 @@ public static class DbInitializer
             var deptPanchakarma = new Department
             {
                 HospitalId = hospital.Id,
-                Name = "Panchakarma (Detoxification)",
-                Description = "Purificatory and rejuvenating therapeutic procedures",
+                Name = "Detoxification & Rejuvenation Therapy",
+                Description = "Purificatory, cleansing and rejuvenating therapeutic procedures",
                 IsAyushWing = true
             };
             var deptShalya = new Department

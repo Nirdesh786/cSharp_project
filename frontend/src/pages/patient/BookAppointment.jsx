@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 
 const DEPARTMENTS = [
   { id: 1, name: 'Kayachikitsa (General Medicine)', doctors: ['Dr. Ananya Iyer', 'Dr. Suresh Nair'], slots: ['09:00 AM','09:30 AM','10:00 AM','10:30 AM','11:00 AM','03:00 PM','03:30 PM'] },
-  { id: 2, name: 'Panchakarma (Detoxification)', doctors: ['Dr. Ramesh Kumar', 'Dr. Priya Sharma'], slots: ['10:00 AM','10:30 AM','11:00 AM','02:00 PM','02:30 PM'] },
+  { id: 2, name: 'Detoxification & Rejuvenation Therapy (Cleanse & Wellness)', doctors: ['Dr. Ramesh Kumar', 'Dr. Priya Sharma'], slots: ['10:00 AM','10:30 AM','11:00 AM','02:00 PM','02:30 PM'] },
   { id: 3, name: 'Shalya Tantra (Surgery)', doctors: ['Dr. Vikram Singh'], slots: ['08:00 AM','08:30 AM','09:00 AM','09:30 AM'] },
   { id: 4, name: 'Integrative & Emergency Medicine', doctors: ['Dr. Meera Joshi', 'Dr. Ahmed Khan'], slots: ['11:00 AM','11:30 AM','12:00 PM','04:00 PM','04:30 PM'] },
 ];
 
 const AVAILABLE_BEDS = [
   { ward: 'General Ward A', total: 20, available: 8 },
-  { ward: 'Panchakarma Wing', total: 10, available: 3 },
+  { ward: 'Detoxification & Wellness Wing', total: 10, available: 3 },
   { ward: 'Private Rooms', total: 8, available: 2 },
   { ward: 'ICU / Emergency', total: 6, available: 1 },
 ];
